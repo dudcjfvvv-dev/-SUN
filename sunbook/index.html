@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="순장 수첩">
+<meta name="theme-color" content="#d9efff">
+<title>순장 수첩</title>
+<meta name="claude:search" content="순장이나 소그룹 리더가 핸드폰에서 쓰는 돌봄 수첩. 오늘 챙길 사람, 순원별 기도제목, 모임 출석 세 화면으로 된 단순한 디자인. 기록은 각자 기기에만 저장된다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* 하늘빛 배경 · 양과 작은 교회 · 둥근 카드 */
+:root{--bg:#fff9ee;--sky:#d9efff;--card:#fff;--ink:#4a3f55;--sub:#877d93;--line:#f0e6da;--accent:#c4506b;--on:#fff;--warm:#8a5a00;--warmbg:#fff0bd;--display:"Jua",sans-serif;--body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:460px;margin:0 auto;padding:24px 18px 120px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+h1{font-family:var(--display);font-size:26px;margin:0}
+h2{font-size:13px;color:var(--sub);margin:26px 0 8px;font-weight:700}
+p{margin:6px 0}
+.sub{color:var(--sub);font-size:13px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}
+.tap{cursor:pointer;background:none;border:0;text-align:left;padding:0;border-radius:0;color:inherit;font:inherit;width:100%}
+.name{font-size:17px;font-weight:700;display:block}
+.chip{display:inline-block;background:var(--warmbg);color:var(--warm);font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin:4px 4px 0 0}
+button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;flex:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pri,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.wide{width:100%;padding:15px;font-size:16px;margin-top:14px}
+.help{width:40px;height:40px;border-radius:50%;padding:0}
+input,textarea{width:100%;min-width:0;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px}
+label{display:block;font-size:13px;font-weight:700;margin-top:14px}
+.add{display:flex;gap:8px;align-items:stretch}
+.add input{margin:0}
+summary{cursor:pointer;font-size:14px;margin-top:20px;color:var(--sub)}
+.done{text-decoration:line-through;color:var(--sub)}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;padding:8px}
+.empty{padding:22px 18px;text-align:center;color:var(--sub);font-size:14px}
+.notice{background:var(--warmbg);color:var(--warm);border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+ol{padding:0;margin:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}
+ol li:last-child{border:0}
+ol li::before{content:counter(s);font-family:var(--display);font-size:20px;color:var(--accent)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:140px;border:0;padding:13px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:14px;white-space:nowrap}
+body{background:linear-gradient(var(--sky),var(--bg) 320px) no-repeat var(--bg);min-height:100vh}
+h1{font-weight:400;font-size:29px}
+h2{font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}
+.group{border:2px solid var(--line);border-radius:24px;box-shadow:0 5px 0 rgba(120,90,60,.07)}
+button{border-radius:99px;border-width:2px}
+input,textarea{border-radius:16px;border-width:2px}
+.pri,button[aria-pressed=true]{box-shadow:0 4px 0 #9d3b53}
+.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #9d3b53}
+.wide{font-family:var(--display);font-weight:400;font-size:19px}
+nav{border-radius:26px 26px 0 0;border:2px solid var(--line);border-bottom:0}
+nav button{font-family:var(--display);font-size:17px}
+.face{width:46px;height:46px;flex:none}
+.hero{display:block;width:100%;height:auto;margin:-6px 0 6px}
+.two{display:flex;gap:8px;margin-top:12px}
+.two button{flex:1}
+.acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.acts button{padding:7px 12px;font-size:13px}
+.steps{margin:6px 0 12px}
+#toast{white-space:normal;width:max-content;max-width:calc(100% - 32px)}
+dialog{width:min(420px,calc(100% - 28px));border:2px solid var(--line);border-radius:26px;padding:18px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(60,45,80,.45)}
+dialog h2{margin:0 0 6px}
+input.mini{width:auto;max-width:100%;font-size:14px;padding:6px 10px;margin-top:4px;display:block}
+/* 누를 수 있는 것은 모두 분홍 테두리 */
+button{border-color:#e7a3b3;color:var(--accent);background:#fff6f8;font-weight:700;min-height:42px}
+.pri,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.help{width:auto;height:auto;border-radius:99px;padding:8px 14px}
+button.tap{background:none;border:0;color:var(--ink);font-weight:400}
+.item>button.tap{position:relative;padding-right:24px;flex:1;min-width:0}
+.item>button.tap::after{content:'›';position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:30px;color:var(--accent)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--sub);padding:8px;font-size:20px}
+nav button span{font-size:14px}
+summary{background:#fff6f8;border:2px dashed #e7a3b3;border-radius:18px;padding:13px 16px;color:var(--accent);font-weight:700;list-style:none}
+summary::after{content:' ▼';font-size:11px}
+details[open] summary::after{content:' ▲'}
+.datebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+.datebox input{width:auto;margin:0;padding:8px 12px;font-size:15px;border-color:#e7a3b3;background:#fff6f8;cursor:pointer}
+.datebox span{font-size:12px;color:var(--accent);font-weight:700}
+.daybox{padding:14px;overflow:visible}
+.dayrow{display:flex;align-items:center;gap:10px}
+.dayrow button{width:52px;height:52px;padding:0;font-size:18px}
+.daytext{flex:1;text-align:center;font-family:var(--display);font-size:22px}
+.daybox label{margin-top:12px}
+button.small{font-size:12px;min-height:34px;padding:4px 10px}
+.two button.small{flex:none}
+/* 버튼 색 = 하는 일 : 초록 완료 · 파랑 고치기 · 빨강 지우기 · 회색 되돌리기 */
+button.ok{background:#e4f6e8;border-color:#6fbb82;color:#1d6333}
+button.edit{background:#e7f0ff;border-color:#82abea;color:#1f4f96}
+button.del{background:#fff;border:2px dashed #dd8a83;color:#b3261e}
+button.undo{background:#efedf2;border-color:#bfb7c9;color:#554c63}
+button.late{background:#fff3d6;border-color:#e3b04b;color:#7a5200}
+button.no{background:#fdeceb;border-color:#e39a94;color:#a3251d}
+button.ok[aria-pressed=true]{background:#2f8a4a;border-color:#2f8a4a;color:#fff;box-shadow:0 4px 0 #1f6233}
+button.late[aria-pressed=true]{background:#c98a12;border-color:#c98a12;color:#fff;box-shadow:0 4px 0 #8f610a}
+button.no[aria-pressed=true]{background:#c23c33;border-color:#c23c33;color:#fff;box-shadow:0 4px 0 #8c2a23}
+button.male{background:#e7f1ff;border-color:#82abea;color:#1f4f96}
+button.female{background:#ffedf3;border-color:#ee9ab3;color:#a82d55}
+button.male[aria-pressed=true]{background:#2f6fc4;border-color:#2f6fc4;color:#fff;box-shadow:0 4px 0 #214f8d}
+button.female[aria-pressed=true]{background:#c4476e;border-color:#c4476e;color:#fff;box-shadow:0 4px 0 #8f2f4e}
+input[type=checkbox]{width:20px;height:20px;margin:0 6px 0 0;vertical-align:middle}
+dialog{max-height:calc(100% - 24px);overflow:auto}
+</style>
+</head>
+<body>
+<div id="install" hidden style="max-width:424px;margin:16px auto 0;padding:14px 16px;border:2px solid #e7a3b3;border-radius:20px;background:#fff;font-size:14px;line-height:1.6;width:calc(100% - 36px)">
+<b>📲 먼저 홈 화면에 설치해 주세요</b><br>
+아이폰: Safari에서 열고 <b>공유</b> → <b>홈 화면에 추가</b><br>
+안드로이드: Chrome 메뉴(⋮) → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b><br>
+<b>설치한 뒤에는 아이콘으로 열어서 적어 주세요.</b> 설치 전에 적은 기록은 안 보일 수 있어요.<br>
+<button type="button" id="install-btn" class="pri wide" hidden>지금 설치하기</button></div>
+<main id="app"></main>
+<div id="toast" role="status" hidden><span></span><button type="button">되돌리기</button></div>
+<nav aria-label="메뉴"><button id="t0" type="button">🏠<span>오늘</span></button><button id="t1" type="button">🐑<span>순원</span></button><button id="t2" type="button">⛪<span>모임</span></button></nav>
+<script>
+const $=id=>document.getElementById(id),KEY='sun-book';
+let S={members:[],meetings:{},seen:false,backedUp:''},broken=false,warn='';
+try{const raw=localStorage.getItem(KEY);if(raw){try{Object.assign(S,JSON.parse(raw))}catch(e){broken=true;warn='저장된 기록을 읽지 못했어요. 덮어쓰지 않도록 저장을 멈췄어요.'}}}
+catch(e){broken=true;warn='이 브라우저는 기록을 저장할 수 없어요. Safari나 Chrome으로 열어주세요.'}
+function save(){if(broken)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){warn='저장하지 못했어요. 사용법 화면에서 백업해 주세요.';const n=$('warn');if(n){n.textContent=warn;n.hidden=false}}}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const diff=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+function parseBirth(v){v=(v||'').trim();return /^\D*(\d{1,2})\D+(\d{1,2})\D*$/.exec(v)||/^(\d{1,2})(\d{2})$/.exec(v)}
+function untilBirth(v){const m=parseBirth(v);if(!m||m[1]<1||m[1]>12||m[2]<1||m[2]>31)return null;const n=new Date(today());const d=new Date(Date.UTC(n.getUTCFullYear(),m[1]-1,+m[2]));if(d<n)d.setUTCFullYear(d.getUTCFullYear()+1);return diff(d,n)}
+const past=()=>Object.keys(S.meetings).sort().reverse();
+const attended=id=>past().filter(d=>S.meetings[d].att[id]);
+const ago=p=>!p.last?'아직 연락 기록 없음':diff(today(),p.last)<=0?'오늘 연락함':diff(today(),p.last)+'일 전 연락';
+const openPrayer=p=>p.prayers.find(x=>!x.done);
+
+function el(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.filter(Boolean));return e}
+const t=(cls,s,tag='div')=>el(tag,{className:cls,textContent:s});
+const btn=(s,fn,cls='')=>el('button',{type:'button',textContent:s,className:cls,onclick:fn});
+function field(label,value,set,ph,type){const i=el(type==='area'?'textarea':'input',{placeholder:ph||''});if(type==='date')i.type='date';if(type==='area')i.rows=3;i.value=value||'';i.oninput=()=>{set(i.value);save()};return el('label',{textContent:label},i)}
+const group=(rows,empty)=>el('div',{className:'group'},...(rows.length?rows:[t('empty',empty)]));
+
+let tab=0,view=null,date=today(),timer;
+const svg=(cls,box,body)=>{const d=document.createElement('div');d.innerHTML='<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true">'+body+'</svg>';return d.firstChild};
+const sheep=c=>'<g fill="'+c+'"><circle cx="24" cy="13" r="10"/><circle cx="13" cy="19" r="9"/><circle cx="35" cy="19" r="9"/><circle cx="13" cy="30" r="9"/><circle cx="35" cy="30" r="9"/><circle cx="24" cy="34" r="10"/><circle cx="24" cy="24" r="14"/></g><ellipse cx="24" cy="27" rx="11" ry="10" fill="#fff6ec"/><g fill="#4a3f55"><circle cx="20" cy="25" r="1.7"/><circle cx="28" cy="25" r="1.7"/></g><path d="M21 30q3 3 6 0" fill="none" stroke="#4a3f55" stroke-width="1.6" stroke-linecap="round"/><g fill="#f7a8b8"><circle cx="17" cy="29" r="2"/><circle cx="31" cy="29" r="2"/></g>';
+const face=p=>svg('face','0 0 48 48',sheep(p.g==='m'?'#b9dcff':p.g==='f'?'#ffc4d6':'#e9e3d8'));
+const hero=()=>svg('hero','0 0 360 120','<circle cx="318" cy="26" r="15" fill="#ffe27a"/><g fill="#fff"><ellipse cx="70" cy="30" rx="28" ry="11"/><ellipse cx="90" cy="24" rx="18" ry="11"/><ellipse cx="260" cy="44" rx="24" ry="9"/></g><path d="M0 120V96q90-30 180-6t180-10v40z" fill="#bfe3a8"/><g><path d="M150 100V62l30-24 30 24v38z" fill="#fff"/><path d="M144 66l36-30 36 30" fill="none" stroke="#e58aa0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 30V8M172 15h16" stroke="#e0a92e" stroke-width="5" stroke-linecap="round"/><path d="M170 100V84a10 10 0 0 1 20 0v16z" fill="#c98b5b"/><circle cx="180" cy="62" r="7" fill="#9fd4f5"/></g><g transform="translate(86 68)">'+sheep('#fff')+'</g><g transform="translate(232 72) scale(.85)">'+sheep('#fff')+'</g>');
+async function copy(text,done){
+  try{await navigator.clipboard.writeText(text);say(done);return true}catch(e){const x=el('textarea',{value:text});(document.querySelector('dialog[open]')||document.body).append(x);x.select();const ok=document.execCommand('copy');x.remove();say(ok?done:'복사하지 못했어요. 직접 선택해서 복사해 주세요.');return ok}
+}
+function say(msg,undo){const box=$('toast');box.firstChild.textContent=msg;box.lastChild.hidden=!undo;box.lastChild.onclick=()=>{box.hidden=true;undo&&undo()};box.hidden=false;clearTimeout(timer);timer=setTimeout(()=>box.hidden=true,5000)}
+function call(name,polite){
+  if(/(형제|자매|언니|오빠|형|누나|님|씨|쌤)$/.test(name))return name;
+  const full=/^[김박최][가-힣]{2}$/.test(name);
+  const n=full?name.slice(1):name;
+  if(polite)return n+'님';
+  const c=n.charCodeAt(n.length-1)-0xAC00;
+  return c<0||c>11171?n:n+(c%28?'아':'야');
+}
+function lines(p){
+  const b=untilBirth(p.birth),a=attended(p.id),g=p.event?diff(p.event,today()):null,ev=p.eventName||'중요한 날',q=openPrayer(p),list=[];
+  if(b===0)list.push(['생일 축하해!! 🎉 오늘 맛있는 거 꼭 먹어','생일 축하드려요!! 🎉 오늘 맛있는 거 꼭 드세요']);
+  if(g===0)list.push(['오늘 '+ev+'이지?? 잘하고 와! 기도할게 🙏','오늘 '+ev+'이시죠?? 잘하고 오세요! 기도할게요 🙏']);
+  else if(g>0&&g<=7)list.push([ev+' 얼마 안 남았지? 기도하고 있을게!',ev+' 얼마 안 남았죠? 기도하고 있을게요!']);
+  if(q)list.push(['저번에 나눠준 "'+q.t+'" 기도제목 생각나서 연락했어! 요즘은 좀 어때?','저번에 나눠주신 "'+q.t+'" 기도제목 생각나서 연락드렸어요! 요즘은 좀 어떠세요?'],
+    ['"'+q.t+'" 두고 기도하고 있어ㅎㅎ 요즘 어떻게 돼가?','"'+q.t+'" 두고 기도하고 있어요ㅎㅎ 요즘 어떻게 돼가세요?']);
+  if(a.length&&S.meetings[a[0]].att[p.id]==='x')list.push(['저번에 안 보여서 생각났어ㅎㅎ 별일 없지?','저번에 안 보이셔서 생각났어요ㅎㅎ 별일 없으시죠?']);
+  list.push(['이번 주 어떻게 지내고 있어?? 갑자기 생각나서ㅎㅎ','이번 주 어떻게 지내고 계세요?? 갑자기 생각나서요ㅎㅎ'],
+    ['요즘 별일 없어? 밥은 잘 먹고 다니지?ㅋㅋ','요즘 별일 없으세요? 식사는 잘 챙기고 계시죠?ㅎㅎ']);
+  return list.map(x=>call(p.nick||p.name,p.polite)+(p.polite?', ':' ')+x[p.polite?1:0]);
+}
+function greet(p){
+  let i=0,list=lines(p);
+  const box=el('textarea',{rows:4,ariaLabel:'보낼 인사말',value:list[0]});
+  const d=el('dialog',{onclose:()=>d.remove()});
+  const tone=el('div',{className:'seg'},...[[false,'반말'],[true,'존댓말']].map(([v,s])=>{const b=btn(s,()=>{p.polite=v;save();list=lines(p);box.value=list[i];[...tone.children].forEach(c=>c.setAttribute('aria-pressed',c===b))});b.setAttribute('aria-pressed',!!p.polite===v);return b}));
+  d.append(el('h2',{textContent:p.name+'에게 보낼 말'}),tone,box,t('sub','칸을 눌러 마음대로 고친 뒤 복사하세요.','p'),
+    el('div',{className:'two'},btn('다른 문장',()=>{i=(i+1)%list.length;box.value=list[i]}),btn('복사하기',()=>{const v=box.value;d.close();d.remove();copy(v,'복사했어요. 카톡에 붙여넣으세요.')},'pri')),
+    el('div',{className:'two'},btn('닫기',()=>d.close())));
+  document.body.append(d);d.showModal();
+}
+function go(n,v=null){tab=n;view=v;render();scrollTo(0,0)}
+function reasons(p){
+  const out=[],recent=p.last&&p.last>=monday(),called=p.last===today();
+  const b=untilBirth(p.birth);if(b!==null&&b<=7&&!(b?recent:called))out.push(b?'생일 '+b+'일 전':'오늘 생일');
+  if(p.event){const g=diff(p.event,today());if(g>=0&&g<=7&&!(g?recent:called))out.push((p.eventName||'중요한 일')+(g?' '+g+'일 전':' 오늘'))}
+  const a=attended(p.id);
+  if(a.length&&S.meetings[a[0]].att[p.id]==='x'&&!(p.last&&p.last>=a[0]))out.push(a[1]&&S.meetings[a[1]].att[p.id]==='x'?'2번 연속 결석':'지난 모임 결석');
+  return out;
+}
+function contacted(p){
+  const before=p.last;p.last=today();save();render();
+  say(p.name+' 연락 기록',()=>{p.last=before;save();render()});
+}
+function head(title){return el('header',{},el('h1',{textContent:title}),el('button',{type:'button',className:'help',textContent:'❓ 사용법',ariaLabel:'사용법과 백업',onclick:()=>go(tab,'guide')}))}
+
+function home(){
+  const urgent=S.members.map(p=>[p,reasons(p)]).filter(x=>x[1].length);
+  const done=S.members.filter(p=>p.last&&p.last>=monday()).length;
+  const more=S.members.filter(p=>!urgent.some(x=>x[0]===p)&&(!p.last||diff(today(),p.last)>=7)).sort((a,b)=>(a.last||'').localeCompare(b.last||'')).slice(0,Math.max(0,2-done-urgent.length));
+  const rows=[...urgent,...more.map(p=>[p,[]])].map(([p,why])=>{
+    const q=openPrayer(p);
+    return el('div',{className:'item'},face(p),el('button',{type:'button',className:'tap grow',onclick:()=>go(1,p.id)},t('name',p.name,'span'),...why.map(w=>t('chip',w,'span')),t('sub',q?'기도: '+q.t:ago(p))),el('div',{className:'acts'},btn('인사말',()=>greet(p)),btn('✓ 연락했어요',()=>contacted(p),'ok')));
+  });
+  if(!S.members.length)return [head('오늘'),hero(),group([],'아직 순원이 없어요.'),btn('첫 순원 추가하기',()=>go(1),'pri wide')];
+  const old=!S.backedUp||diff(today(),S.backedUp)>=30;
+  return [head('오늘'),hero(),t('sub','이 사람들에게 짧게 안부를 물어보세요.','p'),el('h2',{textContent:'챙길 사람'}),group(rows,'이번 주는 다 챙겼어요.'),
+    btn('모임 기록하기',()=>{date=today();go(2)},'pri wide'),
+    old&&el('p',{className:'sub'},'가끔 백업해 두면 안전해요. ',btn('백업하는 법 보기',()=>go(0,'backup')))];
+}
+function members(){
+  const input=el('input',{placeholder:'이름 또는 별명',maxLength:12,ariaLabel:'새 순원 이름'});
+  const addAs=g=>{const name=input.value.trim();if(!name){say('이름을 먼저 적어 주세요.');input.focus();return}const p={id:'p'+Date.now().toString(36),name,g,prayers:[],last:''};S.members.push(p);save();go(1,p.id)};
+  const add=el('form',{onsubmit:e=>{e.preventDefault();say('아래 "남자" 또는 "여자" 버튼을 눌러 추가해 주세요.')}},input,el('div',{className:'two'},btn('💙 남자로 추가',()=>addAs('m'),'male'),btn('💗 여자로 추가',()=>addAs('f'),'female')));
+  const rows=[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>el('div',{className:'item'},face(p),el('button',{type:'button',className:'tap',onclick:()=>go(1,p.id)},t('name',p.name,'span'),t('sub',(openPrayer(p)?'기도: '+openPrayer(p).t:ago(p))))));
+  return [head('순원'),add,S.members.length?t('sub','👇 이름을 누르면 기도제목을 적을 수 있어요.','p'):null,el('h2',{textContent:'우리 순 '+S.members.length+'명'}),group(rows,'위 칸에 이름만 적고 추가를 누르세요.'),S.members.length?btn('✍️ 기도제목 한번에 적기',()=>go(1,'bulk'),'pri wide'):null,S.members.length?btn('🙏 기도제목 모아보기',()=>go(1,'prayers'),'wide'):null];
+}
+function attendance(id){const a=attended(id).slice(0,4);return a.length?' · 최근 모임 '+a.length+'번 중 '+a.filter(d=>S.meetings[d].att[id]!=='x').length+'번 참석':''}
+function split(text,people){
+  const full=/^[김이박최정강조윤장임한오서신권황안송류홍전고문손양배백허남심노하곽성차주우구][가-힣]{2}$/;
+  const all=people.flatMap(p=>[p.name,...(full.test(p.name)?[p.name.slice(1)]:[])].map(n=>[n,p]));
+  const names=all.filter(([n,p])=>p.name===n||all.filter(x=>x[0]===n).length===1);
+  for(const l of text.split(/\n/)){const w=l.replace(/^[\s\[\d.)\-•·*]+/,'').split(/[\s:：\]\-–)]/)[0];
+    if(!full.test(w)||names.some(x=>x[0]===w))continue;const m=people.filter(p=>p.name===w.slice(1));if(m.length===1)names.push([w,m[0]])}
+  names.sort((a,b)=>b[0].length-a[0].length);
+  const got=new Map(),left=[];let cur=null;
+  for(let line of text.split(/\n/)){
+    const bullet=/^\s*[-•·]/.test(line);
+    line=line.replace(/\[(오전|오후) ?\d{1,2}:\d\d\]/,'').replace(/^\s*(\d{1,2}[.)]|[-•·*▶✔✅])\s*/,'').trim();
+    if(!line){cur=null;continue}
+    const bare=line.replace(/^\[([^\]]+)\]/,'$1');
+    let hit=null,rest='';
+    for(const [n,p] of names){
+      if(!bare.startsWith(n))continue;
+      const m=/^(?:\s*(?:님|형제|자매))?(?:\s*[:：\-–)]\s*|\s+|$)/.exec(bare.slice(n.length));
+      if(m&&!(bullet&&cur&&m[0]&&!/[:：]/.test(m[0]))){hit=p;rest=bare.slice(n.length+m[0].length).trim();if(rest===n)rest='';break}
+    }
+    if(hit){cur=hit;line=rest}
+    else if(all.some(([n,p])=>p.name!==n&&all.filter(x=>x[0]===n).length>1&&new RegExp('^'+n+'(\\s*[:：\\-–]|\\s*$)').test(bare)))cur=null; // 누구인지 모르는 이름은 앞사람에게 붙이지 않음
+    if(!line)continue;
+    if(cur)got.set(cur,[...(got.get(cur)||[]),line]);else left.push(line);
+  }
+  return {got,left};
+}
+function bulk(){
+  const people=[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const paste=el('textarea',{rows:5,ariaLabel:'한꺼번에 붙여넣기',placeholder:'예)\n지민: 취업 준비\n민수: 가족 건강, 시험\n수아\n새 직장 적응'});
+  const boxes=new Map(people.map(p=>[p,el('textarea',{rows:2,ariaLabel:p.name+' 새 기도제목',placeholder:'한 줄에 하나씩'})]));
+  const msg=el('p',{className:'sub',role:'status'});
+  let day=today();const dayBox=el('label',{textContent:'날짜 (자동으로 오늘, 바꿀 수 있어요)'},dateInput(day,'기도제목 날짜',v=>day=v));
+  const share=btn('① 아래 칸에 나눠 담기',()=>{
+    const {got,left}=split(paste.value,people);
+    if(!got.size){msg.textContent='이름을 찾지 못했어요. 줄 앞에 순원 이름을 똑같이 적어 주세요.';return}
+    for(const [p,list] of got){const b=boxes.get(p);b.value=[b.value.trim(),...list].filter(Boolean).join('\n')}
+    paste.value=left.join('\n');
+    msg.textContent=got.size+'명에게 담았어요. 확인하고 맨 아래 ② 저장하기를 누르세요.'+(left.length?' 이름을 못 찾은 '+left.length+'줄은 위 칸에 남겨뒀어요.':'');
+  },'wide');
+  const keep=btn('② 저장하기',()=>{
+    if(split(paste.value,people).got.size){share.click();if(paste.value.trim()){say('이름을 못 찾은 줄이 있어요. 확인하고 다시 저장해 주세요.');return}}
+    let n=0;
+    for(const [p,b] of boxes)for(const v of b.value.split('\n').map(x=>x.trim()).filter(Boolean).reverse()){const done=/^\(응답\)\s*/.test(v),text=v.replace(/^\(응답\)\s*/,''),old=p.prayers.find(q=>q.t===text&&(done||!q.done));
+      if(!text)continue;if(old){if(done&&!old.done){old.done=true;n++}}else{p.prayers.unshift({t:text,d:day,done});n++}}
+    if(!n){msg.textContent='새로 저장할 기도제목이 없어요.';say(msg.textContent);return}
+    save();go(1,'prayers');say('기도제목 '+n+'개를 반영했어요.');
+  },'pri wide');
+  return [el('header',{},btn('‹ 순원',()=>go(1))),el('h1',{textContent:'기도제목 한번에 적기'}),
+    t('sub','모아 둔 글을 붙여넣어 나누거나, 아래 순원 칸에 바로 적어도 돼요.','p'),dayBox,paste,share,msg,
+    group(people.map(p=>el('div',{className:'item'},face(p),el('div',{className:'grow'},t('name',p.name,'span'),boxes.get(p)))),'순원을 먼저 추가해 주세요.'),
+    people.length?keep:null];
+}
+function dateInput(value,label,set){const i=el('input',{type:'date',value,ariaLabel:label,onchange:()=>{if(!i.value){i.value=value;return}value=i.value;set(i.value)}});
+  i.onclick=()=>{try{i.showPicker()}catch(e){}};return el('span',{className:'datebox'},i,t('','✏️ 눌러서 바꾸기','span'))}
+function prayerList(){
+  const list=S.members.map(p=>[p,p.prayers.filter(q=>!q.done)]).filter(x=>x[1].length);
+  return [el('header',{},btn('‹ 순원',()=>go(1))),el('h1',{textContent:'우리 순 기도제목'}),t('sub','아직 응답을 기다리는 것만 모았어요.','p'),
+    group(list.map(([p,qs])=>el('div',{className:'item'},face(p),el('div',{className:'grow'},t('name',p.name,'span'),...qs.map(q=>t('','· '+q.t))))),'순원 이름을 눌러 기도제목을 적으면 여기에 모여요.'),
+    list.length?btn('전체 복사 (나만 보관)',()=>copy(list.map(([p,qs])=>p.name+'\n'+qs.map(q=>'- '+q.t).join('\n')).join('\n\n'),'복사했어요. 민감한 내용이 있으니 공유는 조심해 주세요.'),'pri wide'):null];
+}
+function birthField(p){
+  const hint=t('sub','','p');
+  const show=()=>{const v=(p.birth||'').trim(),m=parseBirth(v);hint.textContent=!v?'':untilBirth(v)===null?'⚠️ 날짜를 못 읽었어요. 3-15처럼 적어 주세요.':'✓ '+Number(m[1])+'월 '+Number(m[2])+'일로 알려드릴게요.'};
+  const f=field('생일 (월-일)',p.birth,v=>{p.birth=v;show()},'예) 3-15');show();return el('div',{},f,hint)}
+function genderPick(p){
+  const seg=el('div',{className:'seg'},...[['m','💙 남자','male'],['f','💗 여자','female']].map(([k,s,c])=>{const x=btn(s,()=>{p.g=k;save();render()},c);x.setAttribute('aria-pressed',p.g===k);return x}));
+  return el('div',{},p.g?null:t('sub','👇 남자인지 여자인지 골라 주세요.','p'),seg)}
+function person(p){
+  const np=el('input',{placeholder:'새 기도제목',maxLength:120,ariaLabel:'새 기도제목'});
+  const tools=q=>{let armed=false;
+    const edit=btn('✏️ 고치기',e=>{const i=el('input',{value:q.t,maxLength:120,ariaLabel:'기도제목 고치기',onchange:()=>{const v=i.value.trim();if(v){q.t=v;save()}setTimeout(render)}});edit.closest('.item').querySelector('.ptext').replaceWith(i);i.focus()},'small edit');
+    const del=btn('🗑 지우기',()=>{if(!armed){armed=true;del.textContent='한 번 더';return}p.prayers=p.prayers.filter(x=>x!==q);save();render()},'small del');
+    return el('div',{className:'two'},edit,del)};
+  const prayers=p.prayers.map(q=>el('div',{className:'item'},el('div',{className:'grow'},t('ptext'+(q.done?' done':''),q.t),dateInput(q.d,'기도제목 날짜',v=>{q.d=v;save()}),q.done?t('sub','응답'):null,tools(q)),btn(q.done?'↩ 되돌리기':'🙌 응답',()=>{q.done=!q.done;save();render()},q.done?'undo':'ok')));
+  const notes=past().filter(d=>S.meetings[d].att[p.id]||S.meetings[d].memo[p.id]).slice(0,8).map(d=>el('div',{className:'item'},el('div',{className:'grow'},t('sub',d+(S.meetings[d].att[p.id]?' · '+{o:'출석',l:'지각',x:'결석'}[S.meetings[d].att[p.id]]:'')),t('',S.meetings[d].memo[p.id]||''))));
+  let armed=false;const del=btn('이 순원 삭제',()=>{if(!armed){armed=true;del.textContent='한 번 더 누르면 삭제돼요';return}S.members=S.members.filter(x=>x!==p);for(const g of Object.values(S.meetings)){delete g.att[p.id];delete g.memo[p.id]}save();go(1)},'wide del');
+  const more=el('details',{open:!!(p.birth||p.event||p.info)},el('summary',{textContent:'➕ 이름 · 생일 · 중요한 일 적기'}),
+    field('이름',p.name,v=>{if(v.trim())p.name=v.trim()}),field('인사말에서 부르는 이름 (비우면 이름 그대로)',p.nick,v=>p.nick=v.trim(),'예) 서연'),birthField(p),field('중요한 일',p.eventName,v=>p.eventName=v,'예) 면접, 시험'),field('그 날짜',p.event,v=>p.event=v,'','date'),
+    field('알아두면 좋은 것',p.info,v=>p.info=v,'예) 답장이 느린 편, 취업 질문은 조심','area'));
+  return [el('header',{},btn('‹ 순원',()=>go(1))),el('header',{},el('h1',{textContent:p.name}),face(p)),t('sub',ago(p)+attendance(p.id),'p'),genderPick(p),el('label',{textContent:'마지막 연락한 날'},dateInput(p.last,'마지막 연락한 날',v=>{p.last=v;save();render()})),btn('오늘 연락했어요',()=>contacted(p),'pri wide'),btn('💌 인사말 보기',()=>greet(p),'wide'),
+    el('h2',{textContent:'기도제목'}),el('form',{className:'add',onsubmit:e=>{e.preventDefault();const v=np.value.trim();if(!v)return;p.prayers.unshift({t:v,d:today(),done:false});save();render()}},np,el('button',{type:'submit',textContent:'추가'})),
+    el('p'),prayers.length?group(prayers):null,more,notes.length?el('h2',{textContent:'모임에서 적은 것'}):null,notes.length?group(notes):null,del];
+}
+function reportText(k,withMemo){
+  const m=S.meetings[k],one=s=>String(s||'').replace(/\s*\n\s*/g,' / ').trim();
+  const names=v=>S.members.filter(p=>m.att[p.id]===v).map(p=>p.name.replace(/,/g,' ')).join(', ');
+  const out=['[순모임 보고]','순: '+(S.group||''),'날짜: '+k,'출석: '+names('o'),'지각: '+names('l'),'결석: '+names('x'),'표시 안 함: '+names(undefined),'나눔: '+one(m.note)];
+  if(withMemo){out.push('메모:');S.members.forEach(p=>{if(m.memo[p.id])out.push('- '+p.name+': '+one(m.memo[p.id]))})}
+  out.push('(보고 끝)');return out.join('\n');
+}
+function report(k){
+  const box=el('textarea',{rows:11,ariaLabel:'보낼 보고'}),msg=el('p',{className:'sub',role:'status'});
+  const check=el('input',{type:'checkbox'});
+  box.value=reportText(k,false);
+  check.onchange=()=>{const block=/\n메모:[\s\S]*?(?=\n\(보고 끝\))/;
+    if(!check.checked)box.value=box.value.replace(block,'');
+    else if(!block.test(box.value)){const m=reportText(k,true).match(block);if(m)box.value=box.value.replace(/\n\(보고 끝\)/,()=>m[0]+'\n(보고 끝)')}};
+  const name=el('input',{value:S.group||'',maxLength:20,placeholder:'예) 민수 순',oninput:()=>{S.group=name.value.trim();save();box.value=box.value.replace(/^순:.*$/m,()=>'순: '+S.group)}});
+  const d=el('dialog',{onclose:()=>d.remove()},el('h2',{textContent:'목사님께 보낼 내용'}),el('label',{textContent:'우리 순 이름 (순장 이름으로 적으면 안 겹쳐요)'},name),
+    el('label',{className:'check'},check,' 순원별 한 줄 메모도 넣기'),box,t('sub','기도제목은 들어가지 않아요. 빼고 싶은 말은 지워도 돼요.','p'),
+    el('div',{className:'two'},btn('닫기',()=>d.close()),btn('📋 복사하기',async()=>{
+      if(!S.group){msg.textContent='우리 순 이름을 먼저 적어 주세요.';name.focus();return}
+      msg.textContent=await copy(box.value,'복사했어요.')?'복사했어요! 목사님 카톡방에 붙여넣어 보내세요.':'자동 복사가 안 됐어요. 위 글자를 전체 선택해서 복사해 주세요.'},'pri')),msg);
+  document.body.append(d);d.showModal();
+}
+function removeMeeting(k,button){
+  if(!button.dataset.armed){button.dataset.armed='1';button.textContent='한 번 더 누르면 지워요';return}
+  const old=S.meetings[k];delete S.meetings[k];save();render();say(k+' 기록을 지웠어요.',()=>{S.meetings[k]=old;save();render()});
+}
+function meeting(){
+  const g=S.meetings[date]||{att:{},memo:{}};
+  const keep=()=>{if(Object.keys(g.att).length||Object.values(g.memo).some(Boolean)||g.note)S.meetings[date]=g;else delete S.meetings[date];save();if(!actions.firstChild===!!S.meetings[date])refresh()};
+  const pick=v=>{date=v;render()};
+  const shift=n=>{const x=new Date(date+'T12:00');x.setDate(x.getDate()+n);pick(iso(x))};
+  const sunday=(()=>{const x=new Date();x.setDate(x.getDate()-x.getDay());return iso(x)})();
+  const day=new Date(date+'T12:00');
+  const chip=(s,v)=>{const b=btn(s,()=>pick(v));b.setAttribute('aria-pressed',date===v);return b};
+  const cal=el('input',{type:'date',value:date,ariaLabel:'달력에서 고르기',onchange:()=>{if(cal.value)pick(cal.value)}});
+  cal.onclick=()=>{try{cal.showPicker()}catch(e){}};
+  const d=el('div',{className:'group daybox'},
+    el('div',{className:'dayrow'},el('button',{type:'button',textContent:'◀',ariaLabel:'하루 전',onclick:()=>shift(-1)}),t('daytext',(day.getMonth()+1)+'월 '+day.getDate()+'일 ('+'일월화수목금토'[day.getDay()]+')'),el('button',{type:'button',textContent:'▶',ariaLabel:'하루 뒤',onclick:()=>shift(1)})),
+    el('div',{className:'two'},chip('오늘',today()),sunday===today()?null:chip('지난 일요일',sunday)),
+    el('label',{textContent:'📅 달력에서 고르기'},cal));
+  const rows=S.members.map(p=>{
+    const seg=el('div',{className:'seg'},...[['o','출석'],['l','지각'],['x','결석']].map(([k,s])=>{const b=btn(({o:'⭕ ',l:'🕒 ',x:'✖ '})[k]+s,()=>{if(g.att[p.id]===k)delete g.att[p.id];else g.att[p.id]=k;keep();[...seg.children].forEach(c=>c.setAttribute('aria-pressed',c===b&&g.att[p.id]===k))});b.className=({o:'ok',l:'late',x:'no'})[k];b.setAttribute('aria-pressed',g.att[p.id]===k);return b}));
+    const memo=el('input',{value:g.memo[p.id]||'',placeholder:'한 줄 메모 (선택)',maxLength:80,ariaLabel:p.name+' 메모',oninput:()=>{g.memo[p.id]=memo.value;keep()}});
+    return el('div',{className:'item'},el('div',{className:'grow'},t('name',p.name,'span'),seg,memo));
+  });
+  const all=btn('⭕ 모두 출석으로 표시',()=>{S.members.forEach(p=>{if(!g.att[p.id])g.att[p.id]='o'});keep();render()},'ok');
+  const history=past().filter(k=>k!==date).slice(0,8).map(k=>{const v=Object.values(S.meetings[k].att);return el('div',{className:'item'},el('button',{type:'button',className:'tap',onclick:()=>{date=k;render();scrollTo(0,0)}},t('name',k,'span'),t('sub',(v.length?'참석 '+v.filter(x=>x!=='x').length+'/'+v.length+'명':'메모만 있어요')+(S.meetings[k].note?' · '+S.meetings[k].note:''))),btn('🗑 지우기',e=>removeMeeting(k,e.currentTarget),'small del'))});
+  const actions=el('div');
+  function refresh(){
+    if(!S.meetings[date]){actions.replaceChildren();return}
+    const note=el('p',{className:'sub',role:'status'});
+    actions.replaceChildren(btn('📨 목사님께 보내기',()=>report(date),'pri wide'),
+      el('details',{},el('summary',{textContent:'이 날짜 기록 지우기 · 옮기기'}),btn('🗑 이 날짜 기록 지우기',e=>removeMeeting(date,e.currentTarget),'wide del'),
+        el('label',{textContent:'날짜를 잘못 골랐다면 옮길 날짜'},dateInput(date,'옮길 날짜',v=>{if(v===date)return;if(S.meetings[v]){note.textContent=v+'에는 이미 기록이 있어요. 다른 날짜를 골라 주세요.';return}S.meetings[v]=S.meetings[date];delete S.meetings[date];date=v;save();render();say(v+'로 옮겼어요.')})),note));
+  }
+  refresh();
+  return [head('모임'),d,el('p',{className:'sub',textContent:'누르는 대로 저장돼요. 날짜는 자동으로 오늘이에요.'}),S.members.length?el('p',{},all):null,group(rows,'순원을 먼저 추가해 주세요.'),
+    S.members.length?field('전체 메모 (선택)',g.note,v=>{g.note=v;keep()},'나눈 주제, 분위기','area'):btn('순원 추가하기',()=>go(1),'pri wide'),actions,history.length?el('h2',{textContent:'지난 모임'}):null,history.length?group(history):null];
+}
+const str=v=>typeof v==='string'?v:'';
+function parseBackup(text){
+  const d=JSON.parse(text),list=Array.isArray(d)?d:d.members;
+  const members=list.filter(m=>m&&/^p\w+$/.test(m.id)&&str(m.name)).map(m=>({id:m.id,name:m.name,g:m.g==='m'||m.g==='f'?m.g:'',nick:str(m.nick),polite:!!m.polite,birth:str(m.birth),event:str(m.event),eventName:str(m.eventName),last:str(m.last),
+    info:[m.info,m.tags,m.care,m.contact,m.help,m.memo].map(str).filter(Boolean).join(' / '),
+    prayers:(Array.isArray(m.prayers)?m.prayers:[]).filter(q=>q&&str(q.t)).map(q=>({t:q.t,d:str(q.d),done:!!q.done}))}));
+  if(!members.length)throw 0;
+  const meetings={};for(const [k,v] of Object.entries(d.meetings||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v)meetings[k]={att:v.att||{},memo:v.memo||{},note:str(v.note)};
+  return str(d.group)?{members,meetings,group:d.group}:{members,meetings};
+}
+const steps=list=>el('ol',{className:'group steps'},...list.map(s=>el('li',{textContent:s})));
+function guide(){
+  const start=()=>{S.seen=true;save();go(S.members.length?0:1)};
+  return [el('header',{},el('h1',{textContent:'이렇게 써요'})),hero(),
+    steps(['"순원"에서 이름을 추가해요. 생일과 기도제목은 천천히 적어도 돼요.','모임이 끝나면 "모임"에서 출석을 누르고, 기억할 것을 한 줄 적어요. 1분이면 돼요.','주중에 "오늘"을 열고, 보이는 사람에게 안부를 보낸 뒤 "연락했어요"를 눌러요.','순원이 기도제목을 카톡으로 보내면, 복사해서 "순원" → "기도제목 한번에 적기"에 붙여넣어요.','목사님께 보고할 때는 "모임" 아래의 "목사님께 보내기"를 눌러 복사해요.']),
+    btn('시작하기',start,'pri wide'),btn('📦 백업하는 법 (기록 지키기)',()=>{S.seen=true;go(0,'backup')},'wide'),
+    el('h2',{textContent:'내 기록은 어디에?'}),
+    t('sub','지금 쓰는 핸드폰의 이 브라우저에만 저장돼요. 다른 순장은 내 기록을 볼 수 없어요. 실명 대신 별명을 쓰고, 민감한 기도제목은 짧게 적어 주세요.','p'),el('p',{className:'notice',textContent:'아이폰은 오래(7일 이상) 안 열면 기록이 지워질 수 있어요. 처음 적기 전에 Safari의 공유 버튼에서 "홈 화면에 추가"를 하고, 늘 그 아이콘으로 열어 주세요. 브라우저를 섞어 쓰면 기록이 안 보여요.'})];
+}
+function backup(){
+  const box=el('textarea',{rows:4,ariaLabel:'붙여넣는 칸',placeholder:'보관해 둔 긴 글자를 여기에 붙여넣기'});
+  const msg=el('p',{className:'sub',role:'status'});
+  const manual=el('textarea',{rows:4,readOnly:true,hidden:true,ariaLabel:'직접 복사할 글자'});
+  const out=btn('📋 내 기록 복사하기',async()=>{
+    if(!S.members.length){msg.textContent='아직 복사할 기록이 없어요.';return}
+    const text=JSON.stringify({members:S.members,meetings:S.meetings,group:S.group});
+    const ok=await copy(text,'복사 완료! 이제 카톡 "나와의 채팅"에 붙여넣고 보내세요.');
+    if(!ok){manual.value=text;manual.hidden=false;manual.select();msg.textContent='자동 복사가 안 됐어요. 아래 글자를 길게 눌러 "전체 선택" 후 복사해 주세요. 아직 백업 전이에요.';return}
+    manual.hidden=true;S.backedUp=today();save();msg.textContent='마지막 복사: '+S.backedUp},'pri wide');
+  let armed=false;const restore=btn('이 글자로 기록 되살리기',()=>{
+    let data;try{data=parseBackup(box.value)}catch(e){msg.textContent='글자가 맞지 않아요. 처음부터 끝까지 빠짐없이 복사했는지 확인해 주세요.';return}
+    if(S.members.length&&!armed){armed=true;msg.textContent='지금 있는 '+S.members.length+'명 기록이 바뀌어요. 한 번 더 누르면 진행해요.';return}
+    Object.assign(S,data);S.seen=true;save();go(0);say('기록을 되살렸어요.')},'wide');
+  return [el('header',{},btn('‹ 돌아가기',()=>go(tab))),el('h1',{textContent:'기록 지키기'}),
+    t('sub','백업은 내 기록을 긴 글자로 바꿔 따로 보관해 두는 거예요. 핸드폰을 바꾸거나 기록이 지워졌을 때, 그 글자를 붙여넣으면 다시 살아나요. 글자가 이상해 보여도 정상이에요.','p'),
+    el('h2',{textContent:'① 보관하기 (한 달에 한 번)'}),
+    steps(['아래 "내 기록 복사하기"를 눌러요.','카카오톡에서 "나와의 채팅"을 열어요.','입력칸을 길게 눌러 "붙여넣기" 하고 보내면 끝이에요.']),out,manual,
+    el('h2',{textContent:'② 되살리기 (필요할 때만)'}),
+    steps(['카톡 "나와의 채팅"에서 가장 최근에 보낸 긴 글자를 길게 눌러 "복사"해요. 글이 접혀 있으면 "전체보기"로 연 뒤 전체를 복사해요.','홈 화면의 순장 수첩 아이콘을 열고 이 화면으로 와요.','아래 칸에 붙여넣고 "기록 되살리기"를 눌러요.']),box,restore,msg,
+    el('p',{className:'notice',textContent:'이 글자에는 순원들의 기도제목이 그대로 담겨 있어요. 다른 사람에게 보내지 마세요.'})];
+}
+function render(){
+  const p=tab===1&&S.members.find(x=>x.id===view);
+  const screen=view==='backup'?backup():view==='guide'||!S.seen?guide():view==='prayers'?prayerList():view==='bulk'?bulk():p?person(p):[home,members,meeting][tab]();
+  const kakao=/KAKAOTALK/i.test(navigator.userAgent)&&t('notice','카카오톡 안에서는 기록이 사라질 수 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 적어 주세요.');
+  const w=t('notice',warn);w.id='warn';w.hidden=!warn;
+  $('app').replaceChildren(...[kakao,w,...screen].filter(Boolean));
+  [0,1,2].forEach(n=>$('t'+n).setAttribute('aria-pressed',n===tab&&view!=='guide'&&view!=='backup'));
+}
+[0,1,2].forEach(n=>$('t'+n).onclick=()=>{S.seen=true;save();if(n===2)date=today();go(n)});
+let seenDay=today();
+document.addEventListener('visibilitychange',()=>{if(document.hidden||today()===seenDay)return;if(date===seenDay)date=today();seenDay=today();if(view!=='bulk'&&view!=='backup')render()});
+render();
+</script>
+<script>
+(()=>{const card=document.getElementById('install'),b=document.getElementById('install-btn');
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;card.hidden=app;let ask;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});
+b.onclick=()=>{if(ask){ask.prompt();ask=null;b.hidden=true}};
+addEventListener('appinstalled',()=>{b.hidden=true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script>
+</body>
+</html>
